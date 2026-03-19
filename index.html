@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Unit 6 Workbook">
+    <title>Unit 6 Workbook: Practice</title>
+    <style>
+        /* --- WORKBOOK THEME (FRIENDSHIP PURPLE/BLUE) --- */
+        :root {
+            --primary: #8b5cf6;
+            /* Violet */
+            --primary-dark: #5b21b6;
+            /* Dark Violet */
+            --secondary: #0ea5e9;
+            /* Sky Blue */
+            --bg: #f5f3ff;
+            /* Light Violet */
+            --white: #ffffff;
+            --text: #334155;
+            --font-main: "Comic Sans MS", "Chalkboard SE", sans-serif;
+            --input-border: #c4b5fd;
+            --input-focus: #a78bfa;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { font-family: var(--font-main); background-color: var(--bg); color: var(--text); margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* --- HEADER --- */
+        header {
+            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+            color: white; padding: 15px; padding-top: max(15px, env(safe-area-inset-top)); text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); z-index: 10; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+        }
+        header h1 { margin: 0; font-size: 1.4rem; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2); }
+        header p { margin: 5px 0 0 0; font-size: 0.8rem; opacity: 0.9; }
+
+        /* --- CONTENT AREA --- */
+        main { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 120px; -webkit-overflow-scrolling: touch; }
+        .section { display: none; animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .section.active { display: block; }
+
+        @keyframes popUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* --- UI COMPONENTS --- */
+        .card { background: var(--white); border-radius: 25px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05); border: 2px solid #ddd6fe; }
+        h2, h3, h4 { margin-top: 0; color: var(--primary-dark); }
+
+        /* --- AUDIO BUTTONS --- */
+        .speak-btn {
+            background: #ede9fe; color: var(--primary); border: 2px solid #c4b5fd; width: 40px; height: 40px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; margin-right: 10px; flex-shrink: 0; box-shadow: 0 3px 0 #a78bfa;
+        }
+        .speak-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .speak-btn-sm {
+            background: #fff; border: 1px solid #c4b5fd; color: var(--primary); width: 30px; height: 30px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem; cursor: pointer; margin-right: 8px; flex-shrink: 0; box-shadow: 0 2px 0 #ddd6fe; vertical-align: middle;
+        }
+        .speak-btn-sm:active { transform: translateY(2px); box-shadow: none; background: #ede9fe; }
+
+        /* --- INPUTS FOR PRACTICE --- */
+        .practice-input {
+            width: 100%; padding: 10px; border: 2px solid var(--input-border); border-radius: 10px; font-family: inherit;
+            font-size: 1rem; margin-top: 5px; margin-bottom: 10px; background: #fff; transition: border-color 0.3s;
+        }
+        .practice-input:focus { border-color: var(--input-focus); background: #f5f3ff; }
+        textarea.practice-input { height: 80px; resize: vertical; }
+
+        .inline-input { width: 100px; display: inline-block; padding: 5px; margin: 0 5px; text-align: center; border-radius: 8px; border: 2px solid var(--input-border); background: #fff; }
+
+        select.inline-input {
+            appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1em; padding-right: 2.5rem;
+        }
+
+        .question-item { margin-bottom: 15px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; font-size: 1.1rem; }
+        .question-item:last-child { border-bottom: none; }
+        .question-item span.choice { background: #f1f5f9; padding: 3px 8px; border-radius: 10px; margin: 0 5px; font-family: monospace; }
+        .match-pair { display:flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+        .match-word { background: #ede9fe; padding: 8px 15px; border-radius: 10px; font-weight: bold; width: 40%; text-align: center; border: 1px solid #c4b5fd; }
+        .match-input { width: 50px !important; }
+        .match-desc { font-size: 0.95rem; width: 60%; background: #f8fafc; padding: 8px; border-radius: 10px; border: 1px solid #e2e8f0; }
+
+        /* --- PHONICS LIST --- */
+        .phonics-group { background: #f5f3ff; border: 2px solid #ddd6fe; border-radius: 15px; padding: 15px; margin-bottom: 15px; }
+        .phonics-title { font-weight: bold; color: #6d28d9; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .word-list { font-size: 1.1rem; line-height: 1.6; color: #334155; }
+
+        /* --- SUB TABS --- */
+        .sub-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 15px; padding-bottom: 5px; scrollbar-width: none; }
+        .sub-tab-btn { background: #e2e8f0; border: none; padding: 8px 15px; border-radius: 20px; white-space: nowrap; font-size: 0.9rem; color: #64748b; font-weight: 600; }
+        .sub-tab-btn.active { background: var(--primary); color: white; }
+        .sub-content { display: none; }
+        .sub-content.active { display: block; }
+
+        .vocab-list { margin-bottom: 15px; background: #f0f9ff; padding: 10px; border-radius: 10px; border: 1px dashed #bae6fd; }
+        .vocab-tag { display: inline-block; background: #fff; padding: 2px 8px; border-radius: 15px; margin: 2px; font-weight: bold; color: #0284c7; font-size: 0.85rem; border: 1px solid #7dd3fc; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; bottom: 0; width: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(5px);
+            border-top: 1px solid #e5e7eb; display: flex; padding-bottom: max(15px, env(safe-area-inset-bottom));
+            padding-top: 10px; box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.05); border-top-left-radius: 25px; border-top-right-radius: 25px; z-index: 20;
+        }
+        .nav-item { flex: 1; text-align: center; font-size: 0.7rem; color: #94a3b8; transition: all 0.2s; }
+        .nav-item.active { color: var(--primary); transform: translateY(-5px); font-weight: bold; }
+        .nav-icon { display: block; font-size: 1.4rem; margin-bottom: 3px; }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🤝 Unit 6 Workbook</h1>
+        <p>Interactive Practice Exercises</p>
+    </header>
+
+    <main>
+        <!-- TAB 1: PHONICS -->
+        <div id="tab-phonics" class="section active">
+            <div class="card">
+                <h3>🔊 Phonics Drill Practice</h3>
+                <p style="font-size:0.9rem; color:#64748b;">Read the words aloud. Click the speaker to check.</p>
+
+                <div class="phonics-group">
+                    <div class="phonics-title">"oo" sound as in Moon or Book <button class="speak-btn-sm"
+                            onclick="speak('moon, book, food, roof, soon, boot, tooth, cook')">🔊</button></div>
+                    <div class="word-list">
+                        <h4>A. Choose the word with an "oo" sound</h4>
+                        <div class="question-item" style="border:none;">1. <select class="inline-input" style="width:auto;"><option value="">?</option><option value="son">son</option><option value="soon">soon</option></select></div>
+                        <div class="question-item" style="border:none;">2. <select class="inline-input" style="width:auto;"><option value="">?</option><option value="boot">boot</option><option value="boy">boy</option></select></div>
+                        <div class="question-item" style="border:none;">3. <select class="inline-input" style="width:auto;"><option value="">?</option><option value="tooth">tooth</option><option value="toy">toy</option></select></div>
+                        <div class="question-item" style="border:none;">4. <select class="inline-input" style="width:auto;"><option value="">?</option><option value="chose">chose</option><option value="cook">cook</option></select></div>
+                    </div>
+                </div>
+
+                <div class="phonics-group">
+                    <div class="phonics-title">"er, ir, ur" sound (Page 7) <button class="speak-btn-sm"
+                            onclick="speak('fur, herd, girl, bird, nurse')">🔊</button></div>
+                    <div class="word-list">
+                        <h4>A. Find the word in the sentence</h4>
+                        <div class="question-item" style="border:none;">1. A tortoise does not have fur. <br>&rarr; <input type="text" class="inline-input" placeholder="fur"></div>
+                        <div class="question-item" style="border:none;">2. The hippopotamus lost his herd. <br>&rarr; <input type="text" class="inline-input" placeholder="herd"></div>
+                        <div class="question-item" style="border:none;">3. There's a girl in the park. <br>&rarr; <input type="text" class="inline-input" placeholder="girl"></div>
+                        <div class="question-item" style="border:none;">4. The nurse helped the bird. <br>&rarr; <input type="text" class="inline-input" placeholder="nurse/bird" style="width:140px;"></div>
+                    </div>
+                </div>
+
+                <div class="phonics-group">
+                    <div class="phonics-title">"ar" sound (Page 13) <button class="speak-btn-sm"
+                            onclick="speak('star, car, shark, arm, farm, park, yard, dark')">🔊</button></div>
+                    <div class="word-list">
+                        <h4>A. Select the word with "ar"</h4>
+                        <div class="question-item" style="border:none;">1. <select class="inline-input" style="width:auto;"><option value="">?</option><option value="more">more</option><option value="mark">mark</option></select></div>
+                        <div class="question-item" style="border:none;">2. <select class="inline-input" style="width:auto;"><option value="">?</option><option value="farm">farm</option><option value="form">form</option></select></div>
+                        <div class="question-item" style="border:none;">3. <select class="inline-input" style="width:auto;"><option value="">?</option><option value="park">park</option><option value="pack">pack</option></select></div>
+                        <div class="question-item" style="border:none;">4. <select class="inline-input" style="width:auto;"><option value="">?</option><option value="star">star</option><option value="stop">stop</option></select></div>
+                        <div class="question-item" style="border:none;">5. <select class="inline-input" style="width:auto;"><option value="">?</option><option value="yak">yak</option><option value="yard">yard</option></select></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: VOCABULARY -->
+        <div id="tab-vocab" class="section">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('vocab', 'v1', this)">1. Max & Ray</button>
+                <button class="sub-tab-btn" onclick="showSubTab('vocab', 'v2', this)">2. Owen & Mzee</button>
+                <button class="sub-tab-btn" onclick="showSubTab('vocab', 'v3', this)">3. City Mouse</button>
+            </div>
+
+            <!-- V1 -->
+            <div id="v1" class="sub-content active">
+                <div class="card">
+                    <h3>Sub-tab 1 (Reading 1)</h3>
+                    <div class="vocab-list">
+                        <span class="vocab-tag">together</span> <span class="vocab-tag">open</span> <span class="vocab-tag">come</span>
+                        <span class="vocab-tag">friends</span> <span class="vocab-tag">music</span>
+                    </div>
+
+                    <h4>Exercise A. Fill in the blank</h4>
+                    <div class="question-item">1. I like to listen to <input type="text" class="inline-input">.</div>
+                    <div class="question-item">2. I play with my <input type="text" class="inline-input">.</div>
+                    <div class="question-item">3. My dad and I read <input type="text" class="inline-input">.</div>
+                    <div class="question-item">4. Can you <input type="text" class="inline-input"> the window, please?</div>
+                    <div class="question-item">5. You can <input type="text" class="inline-input"> to the park with me.</div>
+
+                    <h4>Exercise B. Fill in the missing vowels</h4>
+                    <div class="question-item">6. _ p _ n &rarr; <input type="text" class="inline-input" placeholder="open"></div>
+                    <div class="question-item">7. c _ m _ &rarr; <input type="text" class="inline-input" placeholder="come"></div>
+                    <div class="question-item">8. f r _ _ n d s &rarr; <input type="text" class="inline-input" placeholder="friends"></div>
+                    <div class="question-item">9. t _ g _ t h _ r &rarr; <input type="text" class="inline-input" placeholder="together"></div>
+                    <div class="question-item">10. m _ s _ c &rarr; <input type="text" class="inline-input" placeholder="music"></div>
+                </div>
+            </div>
+
+            <!-- V2 -->
+            <div id="v2" class="sub-content">
+                <div class="card">
+                    <h3>Sub-tab 2 (Reading 2)</h3>
+                    <div class="vocab-list">
+                        <span class="vocab-tag">over</span> <span class="vocab-tag">baby</span> <span class="vocab-tag">different</span>
+                        <span class="vocab-tag">hippopotamus</span> <span class="vocab-tag">tortoise</span>
+                    </div>
+
+                    <h4>Exercise: Fill in the blank</h4>
+                    <div class="question-item">1. The <input type="text" class="inline-input"> is crying.</div>
+                    <div class="question-item">2. Look <input type="text" class="inline-input"> there. See the little ducklings.</div>
+                    <div class="question-item">3. The <input type="text" class="inline-input"> is a very big animal.</div>
+                    <div class="question-item">4. The <input type="text" class="inline-input"> is a very slow animal.</div>
+                    <div class="question-item">5. My friend and I are not the same. We are <input type="text" class="inline-input">.</div>
+                </div>
+            </div>
+
+            <!-- V3 -->
+            <div id="v3" class="sub-content">
+                <div class="card">
+                    <h3>Sub-tab 3 (Reading 3)</h3>
+                    <div class="vocab-list">
+                        <span class="vocab-tag">work</span> <span class="vocab-tag">meet</span> <span class="vocab-tag">enjoy</span> <span class="vocab-tag">build</span>
+                        <span class="vocab-tag">welcome</span> <span class="vocab-tag">project</span> <span class="vocab-tag">neighborhood</span>
+                    </div>
+
+                    <h4>Exercise A. Build the word</h4>
+                    <div class="question-item">1. wel_come &rarr; <input type="text" class="inline-input" placeholder="welcome"></div>
+                    <div class="question-item">2. buil_d &rarr; <input type="text" class="inline-input" placeholder="build"></div>
+                    <div class="question-item">3. neighbor_hood &rarr; <input type="text" class="inline-input" placeholder="neighborhood" style="width:130px;"></div>
+                    <div class="question-item">4. e_njoy &rarr; <input type="text" class="inline-input" placeholder="enjoy"></div>
+
+                    <h4>Exercise B. Match word with clue</h4>
+                    <p style="font-size:0.9rem; color:#64748b;">(Type a, b, c, d, e, f, or g in the boxes)</p>
+
+                    <div style="background:#f1f5f9; padding:10px; border-radius:10px; margin-bottom:15px; font-size:0.9rem;">
+                        <strong>a.</strong> People live here &bull; <strong>b.</strong> Make something &bull; <strong>c.</strong> Do this to earn money &bull; <strong>d.</strong> Get together with people &bull; <strong>e.</strong> Do a big job with others &bull; <strong>f.</strong> Have fun &bull; <strong>g.</strong> Say this when people come
+                    </div>
+
+                    <div class="match-pair"><div class="match-word">work</div><input type="text" class="inline-input match-input" placeholder="c"><div class="match-desc">Earn money</div></div>
+                    <div class="match-pair"><div class="match-word">neighborhood</div><input type="text" class="inline-input match-input" placeholder="a"><div class="match-desc">People live here</div></div>
+                    <div class="match-pair"><div class="match-word">welcome</div><input type="text" class="inline-input match-input" placeholder="g"><div class="match-desc">Say when people arrive</div></div>
+                    <div class="match-pair"><div class="match-word">build</div><input type="text" class="inline-input match-input" placeholder="b"><div class="match-desc">You make something</div></div>
+                    <div class="match-pair"><div class="match-word">project</div><input type="text" class="inline-input match-input" placeholder="e"><div class="match-desc">Big job with others</div></div>
+                    <div class="match-pair"><div class="match-word">meet</div><input type="text" class="inline-input match-input" placeholder="d"><div class="match-desc">Get together</div></div>
+                    <div class="match-pair"><div class="match-word">enjoy</div><input type="text" class="inline-input match-input" placeholder="f"><div class="match-desc">You have fun</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: GRAMMAR -->
+        <div id="tab-grammar" class="section">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('gram', 'g1', this)">1. Imperatives</button>
+                <button class="sub-tab-btn" onclick="showSubTab('gram', 'g2', this)">2. And/Or</button>
+                <button class="sub-tab-btn" onclick="showSubTab('gram', 'g3', this)">3. Prepositions</button>
+            </div>
+
+            <!-- G1 -->
+            <div id="g1" class="sub-content active">
+                <div class="card">
+                    <h3>Imperatives (Commands)</h3>
+                    <p style="background:#f5f3ff; padding:10px; border-radius:10px;">
+                        Make negative imperatives: use <b>Do not / Don't</b> put flour...
+                    </p>
+
+                    <h4>Exercise A: Make it Negative!</h4>
+                    <div class="question-item">1. Put flour in the bowl.<br>&rarr; <input type="text" class="practice-input" placeholder="Do not put flour in the bowl."></div>
+                    <div class="question-item">2. Bake the cookies today.<br>&rarr; <input type="text" class="practice-input" placeholder="Do not bake the cookies today."></div>
+                    <div class="question-item">3. Eat your lunch.<br>&rarr; <input type="text" class="practice-input" placeholder="Do not eat your lunch."></div>
+                    
+                    <h4>Exercise B: Edit the Paragraph</h4>
+                    <p style="font-size:0.9rem;">Add periods and capital letters.</p>
+                    <div class="question-item" style="font-size:1rem; font-style:italic;">first, break several eggs in a bowl next, add salt and pepper then beat the eggs lightly...</div>
+                    <textarea class="practice-input" placeholder="Rewrite changing 'first' to 'First.'..."></textarea>
+                </div>
+            </div>
+
+            <!-- G2 -->
+            <div id="g2" class="sub-content">
+                <div class="card">
+                    <h3>And / Or</h3>
+                    <p style="background:#f5f3ff; padding:10px; border-radius:10px;">
+                        Use <b>and</b> to connect two things (plus). Use <b>or</b> to show a choice or in negative sentences.
+                    </p>
+
+                    <h4>Exercise: Select 'and' or 'or'</h4>
+                    <div class="question-item">1. The dog is big <select class="inline-input"><option value="">?</option><option value="and">and</option><option value="or">or</option></select> fast.</div>
+                    <div class="question-item">2. Is the shirt pink <select class="inline-input"><option value="">?</option><option value="and">and</option><option value="or">or</option></select> red?</div>
+                    <div class="question-item">3. Do you have one <select class="inline-input"><option value="">?</option><option value="and">and</option><option value="or">or</option></select> two cats?</div>
+                    <div class="question-item">4. I don’t like cookies <select class="inline-input"><option value="">?</option><option value="and">and</option><option value="or">or</option></select> ice cream.</div>
+                    <div class="question-item">5. Both animals are slow <select class="inline-input"><option value="">?</option><option value="and">and</option><option value="or">or</option></select> gentle.</div>
+                    <div class="question-item">6. Does she like hot <select class="inline-input"><option value="">?</option><option value="and">and</option><option value="or">or</option></select> cold weather?</div>
+                </div>
+            </div>
+
+            <!-- G3 -->
+            <div id="g3" class="sub-content">
+                <div class="card">
+                    <h3>Prepositions</h3>
+                    <p style="background:#f5f3ff; padding:10px; border-radius:10px;">
+                        Common prepositions: <b>in, inside, on, over, through, under</b>.
+                    </p>
+
+                    <h4>Exercise: Choose the right preposition</h4>
+                    <div class="question-item">1. Birds fly <select class="inline-input"><option value="">?</option><option value="in">in</option><option value="on">on</option></select> the air.</div>
+                    <div class="question-item">2. He is sitting <select class="inline-input"><option value="">?</option><option value="in">in</option><option value="on">on</option></select> a big chair.</div>
+                    <div class="question-item">3. Some bugs hide <select class="inline-input"><option value="">?</option><option value="under">under</option><option value="over">over</option></select> rocks.</div>
+                    <div class="question-item">4. The horse jumped <select class="inline-input"><option value="">?</option><option value="under">under</option><option value="over">over</option></select> the fence.</div>
+                    <div class="question-item">5. It is warm <select class="inline-input"><option value="">?</option><option value="inside">inside</option><option value="through">through</option></select> the house.</div>
+                    <div class="question-item">6. Rabbits hop <select class="inline-input"><option value="">?</option><option value="under">under</option><option value="through">through</option></select> the grass.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: WRITING -->
+        <div id="tab-writing" class="section">
+            <div class="card">
+                <h3>✍️ Writing Workshop</h3>
+
+                <h4>Write to Compare and Contrast (Page 20)</h4>
+                <p>Compare and contrast two sports or games. How are they alike and different?</p>
+                <div style="background:#fff; padding:10px; border:1px solid #ccc; font-style:italic; margin-bottom:10px; border-radius:8px;">
+                    "My two favorite sports are baseball and basketball. They are the same in some ways. You need a team and a ball for both. They are different, too. You need a bat for baseball. You need a hoop for basketball."
+                </div>
+                
+                <p style="color:#5b21b6; font-weight:bold; margin-bottom:5px;">Venn Diagram Ideas (Prewrite)</p>
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <textarea class="practice-input" style="height:60px;" placeholder="Sport 1 only..."></textarea>
+                    <textarea class="practice-input" style="height:60px; background:#f8fafc;" placeholder="Both (Alike)..."></textarea>
+                    <textarea class="practice-input" style="height:60px;" placeholder="Sport 2 only..."></textarea>
+                </div>
+
+                <p style="color:#5b21b6; font-weight:bold; margin-bottom:5px; margin-top:20px;">Now write your full paragraph here:</p>
+                <textarea class="practice-input" style="height:200px;" placeholder="My two favorite sports/games are... They are the same... They are different..."></textarea>
+
+                <button class="speak-btn" style="width:100%; border-radius:15px; margin-top:10px;"
+                    onclick="speak('Great writing! Show your teacher.')">✅ Finish</button>
+            </div>
+        </div>
+
+    </main>
+
+    <nav>
+        <div class="nav-item active" onclick="switchTab('phonics', this)"><span class="nav-icon">🔊</span>Phonics</div>
+        <div class="nav-item" onclick="switchTab('vocab', this)"><span class="nav-icon">🔤</span>Vocab</div>
+        <div class="nav-item" onclick="switchTab('grammar', this)"><span class="nav-icon">📝</span>Grammar</div>
+        <div class="nav-item" onclick="switchTab('writing', this)"><span class="nav-icon">✍️</span>Write</div>
+    </nav>
+
+    <script>
+        // --- TTS Logic ---
+        let voices = [];
+        const loadVoices = () => { voices = window.speechSynthesis.getVoices(); };
+        if ('speechSynthesis' in window) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            if (voices.length === 0) loadVoices();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'en-US';
+            msg.rate = 0.8;
+            const usVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Samantha')) || voices.find(v => v.lang === 'en-US');
+            if (usVoice) msg.voice = usVoice;
+            window.speechSynthesis.speak(msg);
+        }
+
+        // --- Tab Logic ---
+        function switchTab(id, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('tab-' + id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelector('.section.active').parentElement.scrollTop = 0;
+        }
+
+        function showSubTab(group, id, el) {
+            const parent = el.closest('.section');
+            parent.querySelectorAll('.sub-content').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.parentElement.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
